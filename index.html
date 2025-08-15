@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Dashboard - PT HURIP UTAMA</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-box">
+            <h2><i class="fas fa-chart-line"></i> Sales Dashboard</h2>
+            <form id="loginForm">
+                <div class="input-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit" class="btn-login">Login</button>
+            </form>
+            <p class="demo-info">Demo: admin/admin123 atau user/user123</p>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="mainDashboard" class="dashboard-container" style="display: none;">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <h1><i class="fas fa-chart-line"></i> Sales Dashboard</h1>
+                <span class="company-name">PT Maju Jaya</span>
+            </div>
+            <div class="header-right">
+                <select id="monthSelector" class="month-selector">
+                    <option value="all">Semua Bulan</option>
+                    <option value="2024-01">Januari 2024</option>
+                    <option value="2024-02">Februari 2024</option>
+                    <option value="2024-03">Maret 2024</option>
+                    <option value="2024-04">April 2024</option>
+                    <option value="2024-05">Mei 2024</option>
+                    <option value="2024-06">Juni 2024</option>
+                </select>
+                <button class="btn-logout" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="dashboard-nav">
+            <button class="nav-btn active" onclick="showSection('dashboard')">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </button>
+            <button class="nav-btn" onclick="showSection('input')">
+                <i class="fas fa-plus-circle"></i> Input Data
+            </button>
+            <button class="nav-btn" onclick="showSection('invoice')">
+                <i class="fas fa-file-invoice"></i> Invoice
+            </button>
+            <button class="nav-btn" onclick="showSection('reports')">
+                <i class="fas fa-chart-bar"></i> Laporan
+            </button>
+            <button class="nav-btn" onclick="showSection('departments')">
+                <i class="fas fa-building"></i> Departemen
+            </button>
+        </nav>
+
+        <!-- Dashboard Section -->
+        <section id="dashboardSection" class="dashboard-section">
+            <div class="kpi-container">
+                <div class="kpi-card">
+                    <div class="kpi-icon"><i class="fas fa-dollar-sign"></i></div>
+                    <div class="kpi-content">
+                        <h3>Total Omset</h3>
+                        <p class="kpi-value" id="totalRevenue">Rp 0</p>
+                        <span class="kpi-change positive">+12.5%</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon"><i class="fas fa-target"></i></div>
+                    <div class="kpi-content">
+                        <h3>Target</h3>
+                        <p class="kpi-value" id="targetValue">Rp 0</p>
+                        <input type="number" id="targetInput" placeholder="Set Target" onchange="updateTarget()">
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon"><i class="fas fa-chart-line"></i></div>
+                    <div class="kpi-content">
+                        <h3>Margin</h3>
+                        <p class="kpi-value" id="marginValue">0%</p>
+                        <span class="kpi-change positive">+5.2%</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon"><i class="fas fa-wallet"></i></div>
+                    <div class="kpi-content">
+                        <h3>Pendapatan</h3>
+                        <p class="kpi-value" id="incomeValue">Rp 0</p>
+                        <span class="kpi-change positive">+8.7%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="charts-container">
+                <div class="chart-card">
+                    <h3>Penjualan per Produk</h3>
+                    <canvas id="productChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Produk Terlaris</h3>
+                    <canvas id="topProductsChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Konsumen Rutin</h3>
+                    <canvas id="customerChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Pengiriman</h3>
+                    <canvas id="shippingChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Input Data Section -->
+        <section id="inputSection" class="dashboard-section" style="display: none;">
+            <div class="form-container">
+                <h2><i class="fas fa-plus-circle"></i> Input Data Penjualan</h2>
+                <form id="salesForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nama Konsumen</label>
+                            <input type="text" id="customerName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Nama Produk</label>
+                            <input type="text" id="productName" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Harga Beli</label>
+                            <input type="number" id="buyPrice" oninput="calculateMargin()" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Harga Jual</label>
+                            <input type="number" id="sellPrice" oninput="calculateMargin()" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nilai Operasional</label>
+                            <input type="number" id="operationalCost" oninput="calculateMargin()" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Margin</label>
+                            <input type="number" id="margin" readonly>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nomor PO</label>
+                            <input type="text" id="poNumber" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Tanggal PO</label>
+                            <input type="date" id="poDate" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Tanggal Kirim</label>
+                            <input type="date" id="shippingDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Status Pembayaran</label>
+                            <select id="paymentStatus" required>
+                                <option value="Lunas">Lunas</option>
+                                <option value="Belum Lunas">Belum Lunas</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit">Simpan Data</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Invoice Section -->
+        <section id="invoiceSection" class="dashboard-section" style="display: none;">
+            <div class="invoice-container">
+                <h2><i class="fas fa-file-invoice"></i> Status Invoice & Pembayaran</h2>
+                <div class="invoice-filters">
+                    <input type="text" id="invoiceSearch" placeholder="Cari invoice..." onkeyup="filterInvoices()">
+                    <select id="statusFilter" onchange="filterInvoices()">
+                        <option value="all">Semua Status</option>
+                        <option value="Lunas">Lunas</option>
+                        <option value="Belum Lunas">Belum Lunas</option>
+                        <option value="Jatuh Tempo">Jatuh Tempo</option>
+                    </select>
+                </div>
+                <div class="invoice-list" id="invoiceList">
+                    <!-- Invoice items will be populated here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reportsSection" class="dashboard-section" style="display: none;">
+            <div class="reports-container">
+                <h2><i class="fas fa-chart-bar"></i> Laporan & Export</h2>
+                <div class="export-options">
+                    <button class="btn-export" onclick="exportToPDF()">
+                        <i class="fas fa-file-pdf"></i> Export PDF
+                    </button>
+                    <button class="btn-export" onclick="exportToExcel()">
+                        <i class="fas fa-file-excel"></i> Export Excel
+                    </button>
+                </div>
+                <div class="report-preview" id="reportPreview">
+                    <!-- Report preview will be shown here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Departments Section -->
+        <section id="departmentsSection" class="dashboard-section" style="display: none;">
+            <div class="departments-container">
+                <h2><i class="fas fa-building"></i> Departemen</h2>
+                <div class="department-form">
+                    <h3>Tambah Departemen</h3>
+                    <form id="departmentForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nama Bagian</label>
+                                <input type="text" id="deptName" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Jenis Bagian</label>
+                                <input type="text" id="deptType" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nilai Biaya</label>
+                                <input type="number" id="deptCost" required>
+                            </div>
+                            <div class="form-group">
+                                I have found the following files in the `sales-dashboard` directory:
+
+- `composer.json`: Likely for managing PHP dependencies.
+- `dashboard.php`: Main dashboard page.
+- `export.php`: For exporting data.
+- `index.html`: Entry point for the web application.
+- `input_data.php`: For inputting sales data.
+- `invoice.php`: For managing invoices.
+- `login.php`: For user login functionality.
+- `logout.php`: For user logout functionality.
+- `README.md`: Documentation for the project.
+- `script.js`: JavaScript file for client-side functionality.
+- `styles.css`: CSS file for styling the application.
+- `update_target.php`: For updating sales targets.
+- `config/`: Directory likely containing configuration files.
+
+Next, I will read the contents of the `index.html`, `dashboard.php`, and `input_data.php` files to understand the current structure and functionality. This will help me create a comprehensive plan for the new features.
+
+<read_file>
+<path>C:/Users/TEAAPRILLA/Desktop/sales-dashboard/index.html</path>
+</read_file>
